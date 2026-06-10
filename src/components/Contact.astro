@@ -1,0 +1,41 @@
+---
+import { site } from "../data/site";
+---
+
+<section id="contact" class="flex min-h-[80dvh] items-center">
+  <div class="mx-auto w-full max-w-[1400px] px-6 md:px-12">
+    <h2
+      class="reveal-scroll text-4xl font-black tracking-tighter uppercase md:text-6xl"
+    >
+      Un projet à monter ?
+    </h2>
+
+    <a
+      href={`mailto:${site.email}`}
+      class="reveal-scroll mt-10 inline-block break-all text-2xl font-black tracking-tighter text-bone-100 underline decoration-coal-700 decoration-2 underline-offset-8 transition-colors duration-200 hover:text-amber-glow hover:decoration-amber-glow md:text-5xl"
+      style="--reveal-delay: 100ms"
+    >
+      {site.email}
+    </a>
+
+    <ul
+      class="reveal-scroll mt-14 flex flex-wrap gap-x-8 gap-y-3"
+      style="--reveal-delay: 200ms"
+    >
+      {
+        site.socials.map((social) => (
+          <li>
+            <a
+              href={social.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="font-mono text-sm text-bone-300 transition-colors hover:text-amber-glow"
+            >
+              {social.label}
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</section>

@@ -1,0 +1,43 @@
+---
+import { site } from "../data/site";
+---
+
+<section class="relative flex min-h-[100dvh] items-end overflow-hidden">
+  <!-- Projecteur et faisceau dans la pénombre (Unsplash). Remplaçable par un photogramme de Calixte plus tard. -->
+  <img
+    src="https://images.unsplash.com/photo-1478720568477-152d9b164e26?w=1920&q=80&auto=format&fit=crop"
+    alt=""
+    fetchpriority="high"
+    class="absolute inset-0 h-full w-full object-cover"
+  />
+  <!-- Scrim : assombrit le bas et le bord gauche pour garantir la lisibilité du texte -->
+  <div
+    class="absolute inset-0 bg-gradient-to-t from-coal-950 via-coal-950/40 to-coal-950/20"
+    aria-hidden="true"
+  >
+  </div>
+
+  <div class="relative z-10 w-full">
+    <div class="mx-auto max-w-[1400px] px-6 pt-24 pb-16 md:px-12 md:pb-20">
+      <h1
+        class="reveal max-w-5xl text-5xl leading-[0.95] font-black tracking-tighter uppercase md:text-7xl lg:text-8xl"
+      >
+        {site.firstName}<br />{site.lastName}
+      </h1>
+      <p
+        class="reveal mt-6 max-w-[48ch] text-base leading-relaxed text-bone-300 md:text-lg"
+        style="--reveal-delay: 120ms"
+      >
+        {site.tagline}
+      </p>
+      <div class="reveal mt-8" style="--reveal-delay: 240ms">
+        <a
+          href="#projets"
+          class="inline-block bg-amber-glow px-7 py-3.5 text-sm font-bold tracking-wide text-coal-950 uppercase transition-transform duration-200 hover:-translate-y-[2px] active:scale-[0.98]"
+        >
+          Voir les projets
+        </a>
+      </div>
+    </div>
+  </div>
+</section>

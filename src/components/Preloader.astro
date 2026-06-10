@@ -1,0 +1,74 @@
+---
+import { site } from "../data/site";
+---
+
+<!-- Marque l'intro comme active AVANT le rendu du hero, pour décaler ses animations d'entrée.
+     Une fois par session, jamais si reduced-motion. -->
+<script is:inline>
+  try {
+    if (
+      !sessionStorage.getItem("cxl-intro") &&
+      !window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    ) {
+      document.documentElement.classList.add("with-intro");
+    }
+  } catch (e) {
+    /* sessionStorage indisponible : pas d'intro */
+  }
+</script>
+
+<div
+  id="preloader"
+  class="fixed inset-0 z-[70] flex flex-col items-center justify-center bg-coal-950"
+  aria-hidden="true"
+>
+  <p class="text-6xl font-black tracking-tighter uppercase md:text-8xl">
+    {site.alias}
+  </p>
+  <p id="preloader-tc" class="mt-5 font-mono text-sm text-bone-500">
+    00:00:00:00
+  </p>
+</div>
+
+<script>
+  function runPreloader() {
+    const el = document.getElementById("preloader");
+    if (!el) return;
+    if (!document.documentElement.classList.contains("with-intro")) {
+      el.remove();
+      return;
+    }
+    try {
+      sessionStorage.setItem("cxl-intro", "1");
+    } catch (e) {
+      /* ignore */
+    }
+
+    const tc = document.getElementById("preloader-tc");
+    const DURATION = 1200; // comptage du timecode
+    const EXIT = 700; // volet de sortie
+    const FPS = 24;
+    const start = performance.now();
+
+    function tick(now: number) {
+      const t = Math.min(1, (now - start) / DURATION);
+      const frames = Math.floor(t * FPS * 4); // 4 secondes de timecode défilées en 1,2s
+      const s = Math.floor(frames / FPS);
+      const f = frames % FPS;
+      if (tc) {
+        tc.textContent = `00:00:0${s}:${String(f).padStart(2, "0")}`;
+      }
+      if (t < 1) {
+        requestAnimationFrame(tick);
+      } else {
+        el!.classList.add("preloader-exit");
+        setTimeout(() => {
+          el!.remove();
+          document.documentElement.classList.remove("with-intro");
+        }, EXIT);
+      }
+    }
+    requestAnimationFrame(tick);
+  }
+  document.addEventListener("astro:page-load", runPreloader);
+</script>

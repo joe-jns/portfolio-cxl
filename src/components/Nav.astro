@@ -1,0 +1,39 @@
+---
+import { site } from "../data/site";
+import { url } from "../lib/links";
+
+// Ancres absolues (base inclus) pour fonctionner aussi depuis les pages projet
+const links = [
+  { href: url("#projets"), label: "Projets" },
+  { href: url("#a-propos"), label: "À propos" },
+  { href: url("#contact"), label: "Contact" },
+];
+---
+
+<header class="absolute inset-x-0 top-0 z-40">
+  <nav
+    class="mx-auto flex h-16 max-w-[1400px] items-center justify-between px-6 md:h-[72px] md:px-12"
+    aria-label="Navigation principale"
+  >
+    <a
+      href={url()}
+      class="text-sm font-bold tracking-tight uppercase transition-colors hover:text-amber-glow"
+    >
+      {site.alias}
+    </a>
+    <ul class="flex items-center gap-6 md:gap-10">
+      {
+        links.map((link) => (
+          <li>
+            <a
+              href={link.href}
+              class="text-sm text-bone-300 transition-colors hover:text-bone-100"
+            >
+              {link.label}
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </nav>
+</header>

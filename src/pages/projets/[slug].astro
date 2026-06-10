@@ -1,0 +1,160 @@
+---
+import { getCollection, render } from "astro:content";
+import Layout from "../../layouts/Layout.astro";
+import Nav from "../../components/Nav.astro";
+import Footer from "../../components/Footer.astro";
+import { site } from "../../data/site";
+import { url } from "../../lib/links";
+
+export async function getStaticPaths() {
+  const projets = await getCollection("projets");
+  return projets.map((projet) => ({
+    params: { slug: projet.id },
+    props: { projet },
+  }));
+}
+
+const { projet } = Astro.props;
+const { Content } = await render(projet);
+
+// Projet précédent / suivant pour la navigation en bas de page
+const tous = (await getCollection("projets")).sort(
+  (a, b) => a.data.order - b.data.order,
+);
+const index = tous.findIndex((p) => p.id === projet.id);
+const precedent = index > 0 ? tous[index - 1] : null;
+const suivant = index < tous.length - 1 ? tous[index + 1] : null;
+
+// TODO: brancher les vrais photogrammes à la place de picsum
+const still = `https://picsum.photos/seed/${projet.data.seed}/1920/1080`;
+---
+
+<Layout
+  title={`${projet.data.title} | ${site.name} (${site.alias})`}
+  description={`${projet.data.format}, ${projet.data.year}. ${projet.data.role} par ${site.name}, monteur vidéo à Charleroi.`}
+>
+  <Nav />
+  <main>
+    <!-- En-tête : même langage que les panneaux de la home -->
+    <header class="relative flex h-[70dvh] items-end overflow-hidden">
+      <img
+        src={still}
+        alt={`Photogramme de ${projet.data.title}`}
+        fetchpriority="high"
+        class="absolute inset-0 h-full w-full object-cover"
+      />
+      <div
+        class="absolute inset-0 bg-gradient-to-t from-coal-950 via-coal-950/30 to-coal-950/10"
+        aria-hidden="true"
+      >
+      </div>
+      <div class="relative z-10 w-full">
+        <div class="mx-auto max-w-[1400px] px-6 pb-12 md:px-12 md:pb-16">
+          <h1
+            class="reveal text-5xl font-black tracking-tighter uppercase md:text-7xl"
+          >
+            {projet.data.title}
+          </h1>
+        </div>
+      </div>
+    </header>
+
+    <div class="mx-auto max-w-[1400px] px-6 py-16 md:px-12 md:py-24">
+      <div class="grid grid-cols-1 gap-12 md:grid-cols-12">
+        <!-- Fiche technique -->
+        <aside class="md:col-span-3">
+          <dl class="space-y-6 font-mono text-sm">
+            <div>
+              <dt class="text-xs tracking-wide text-bone-500 uppercase">
+                Format
+              </dt>
+              <dd class="mt-1 text-bone-100">{projet.data.format}</dd>
+            </div>
+            <div>
+              <dt class="text-xs tracking-wide text-bone-500 uppercase">
+                Année
+              </dt>
+              <dd class="mt-1 text-bone-100">{projet.data.year}</dd>
+            </div>
+            <div>
+              <dt class="text-xs tracking-wide text-bone-500 uppercase">
+                Rôle
+              </dt>
+              <dd class="mt-1 text-bone-100">{projet.data.role}</dd>
+            </div>
+          </dl>
+        </aside>
+
+        <div class="md:col-span-8 md:col-start-5">
+          <!-- Vidéo : embed si disponible, sinon emplacement annoncé -->
+          {
+            projet.data.videoUrl ? (
+              <div class="aspect-video w-full bg-coal-900">
+                <iframe
+                  src={projet.data.videoUrl}
+                  title={`Vidéo : ${projet.data.title}`}
+                  class="h-full w-full"
+                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                  allowfullscreen
+                  loading="lazy"
+                />
+              </div>
+            ) : (
+              <div class="flex aspect-video w-full items-center justify-center border border-coal-700 bg-coal-900">
+                <p class="font-mono text-xs tracking-wide text-bone-500 uppercase">
+                  Vidéo à venir
+                </p>
+              </div>
+            )
+          }
+
+          <div
+            class="mt-10 max-w-[65ch] space-y-5 text-base leading-relaxed text-bone-300 md:text-lg"
+          >
+            <Content />
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Navigation entre projets -->
+    <nav
+      class="border-t border-coal-800"
+      aria-label="Navigation entre projets"
+    >
+      <div
+        class="mx-auto grid max-w-[1400px] grid-cols-2 px-6 py-10 md:px-12"
+      >
+        <div>
+          {
+            precedent && (
+              <a href={url(`projets/${precedent.id}/`)} class="group inline-block">
+                <span class="font-mono text-xs text-bone-500 uppercase">
+                  Précédent
+                </span>
+                <span class="mt-1 block text-lg font-bold tracking-tight uppercase transition-colors group-hover:text-amber-glow md:text-2xl">
+                  {precedent.data.title}
+                </span>
+              </a>
+            )
+          }
+        </div>
+        <div class="text-right">
+          {
+            suivant && (
+              <a href={url(`projets/${suivant.id}/`)} class="group inline-block">
+                <span class="font-mono text-xs text-bone-500 uppercase">
+                  Suivant
+                </span>
+                <span class="mt-1 block text-lg font-bold tracking-tight uppercase transition-colors group-hover:text-amber-glow md:text-2xl">
+                  {suivant.data.title}
+                </span>
+              </a>
+            )
+          }
+        </div>
+      </div>
+    </nav>
+  </main>
+  <Footer />
+</Layout>

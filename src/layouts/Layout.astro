@@ -1,0 +1,50 @@
+---
+import { ClientRouter } from "astro:transitions";
+import { url } from "../lib/links";
+import "../styles/global.css";
+
+interface Props {
+  title: string;
+  description: string;
+}
+
+const { title, description } = Astro.props;
+---
+
+<!-- style inline : fond charbon appliqué dès le parsing, avant le CSS, pour éviter le flash blanc -->
+<html lang="fr" style="background-color: #0e0d0b">
+  <head>
+    <meta charset="utf-8" />
+    <link rel="icon" type="image/svg+xml" href={url("favicon.svg")} />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="dark" />
+    <meta name="generator" content={Astro.generator} />
+    <meta name="description" content={description} />
+    <title>{title}</title>
+    <ClientRouter />
+  </head>
+  <body class="bg-coal-950 font-display text-bone-100 antialiased">
+    <slot />
+    <script>
+      // Reveal au scroll, une seule fois par élément.
+      // Réinitialisé à chaque navigation (view transitions) via astro:page-load.
+      function initReveals() {
+        const observer = new IntersectionObserver(
+          (entries) => {
+            for (const entry of entries) {
+              if (entry.isIntersecting) {
+                entry.target.classList.add("in-view");
+                observer.unobserve(entry.target);
+              }
+            }
+          },
+          { threshold: 0.15 },
+        );
+        document
+          .querySelectorAll(".reveal-scroll:not(.in-view)")
+          .forEach((el) => observer.observe(el));
+      }
+      document.addEventListener("astro:page-load", initReveals);
+    </script>
+  </body>
+</html>

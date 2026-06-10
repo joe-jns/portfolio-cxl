@@ -1,0 +1,107 @@
+@import "tailwindcss";
+
+@import "@fontsource-variable/archivo";
+@import "@fontsource-variable/jetbrains-mono";
+
+@theme {
+  /* Typographie : Archivo en display (affiche de festival), JetBrains Mono pour les metadonnees film */
+  --font-display: "Archivo Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono Variable", ui-monospace, monospace;
+
+  /* Palette "salle obscure / Pays Noir" : charbon chaud + os + ambre projecteur.
+     Theme sombre verrouille sur toute la page. */
+  --color-coal-950: #0e0d0b;
+  --color-coal-900: #161412;
+  --color-coal-800: #221f1b;
+  --color-coal-700: #36322c;
+  --color-bone-100: #ece8e1;
+  --color-bone-300: #c4bfb5;
+  --color-bone-500: #8f8a80;
+  --color-amber-glow: #c9974c;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    background-color: var(--color-coal-950);
+    color: var(--color-bone-100);
+    font-family: var(--font-display);
+  }
+
+  ::selection {
+    background-color: var(--color-amber-glow);
+    color: var(--color-coal-950);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+/* Intro "debut de bobine" : visible uniquement quand html.with-intro est pose
+   (premiere visite de la session, jamais en reduced-motion) */
+html:not(.with-intro) #preloader {
+  display: none;
+}
+
+html.with-intro {
+  overflow: hidden;
+}
+
+#preloader {
+  transition: transform 0.7s cubic-bezier(0.83, 0, 0.17, 1);
+}
+
+#preloader.preloader-exit {
+  transform: translateY(-100%);
+}
+
+/* Pendant l'intro, les entrees du hero attendent la fin du volet */
+@media (prefers-reduced-motion: no-preference) {
+  html.with-intro .reveal {
+    animation-delay: calc(var(--reveal-delay, 0ms) + 1600ms);
+  }
+}
+
+/* Reveal au scroll : pilote par IntersectionObserver (Layout.astro), desactive si reduced-motion */
+@media (prefers-reduced-motion: no-preference) {
+  .reveal-scroll {
+    opacity: 0;
+    transform: translateY(32px);
+    transition:
+      opacity 0.8s cubic-bezier(0.16, 1, 0.3, 1),
+      transform 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+    transition-delay: var(--reveal-delay, 0ms);
+  }
+
+  .reveal-scroll.in-view {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Entrees de page : cascade fade-up, desactivee si reduced-motion */
+@media (prefers-reduced-motion: no-preference) {
+  .reveal {
+    opacity: 0;
+    transform: translateY(24px);
+    animation: reveal-up 0.9s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    animation-delay: var(--reveal-delay, 0ms);
+  }
+
+  @keyframes reveal-up {
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+}
