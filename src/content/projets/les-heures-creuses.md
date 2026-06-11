@@ -5,6 +5,7 @@ year: "2025"
 format: "Court-métrage"
 role: "Montage"
 seed: "heures-creuses-court"
+featured: true
 order: 2
 ---
 

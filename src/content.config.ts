@@ -13,7 +13,9 @@ const projets = defineCollection({
     seed: z.string(),
     /** Lien YouTube/Vimeo embed quand disponible */
     videoUrl: z.string().optional(),
-    /** Ordre d'affichage sur la home */
+    /** Mis en avant sur la page d'accueil (pile immersive) */
+    featured: z.boolean().default(false),
+    /** Ordre d'affichage */
     order: z.number(),
   }),
 });

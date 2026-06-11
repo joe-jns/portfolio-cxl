@@ -1,0 +1,141 @@
+---
+import { getCollection } from "astro:content";
+import Layout from "../../layouts/Layout.astro";
+import Nav from "../../components/Nav.astro";
+import Footer from "../../components/Footer.astro";
+import { site } from "../../data/site";
+import { url } from "../../lib/links";
+
+const projets = (await getCollection("projets")).sort(
+  (a, b) => a.data.order - b.data.order,
+);
+
+// TODO: brancher les vrais photogrammes à la place de picsum
+const still = (seed: string) => `https://picsum.photos/seed/${seed}/800/500`;
+const num = (i: number) => String(i + 1).padStart(2, "0");
+---
+
+<Layout
+  title={`Projets | ${site.name} (${site.alias})`}
+  description={`Tous les projets de ${site.name}, monteur vidéo et cameraman à Charleroi : clips, courts-métrages, contenus de marque et re-montages.`}
+>
+  <Nav />
+  <main class="mx-auto max-w-[1400px] px-6 md:px-12">
+    <!-- En-tête -->
+    <header
+      class="flex flex-col gap-3 pt-28 pb-12 md:flex-row md:items-end md:justify-between md:pt-36 md:pb-16"
+    >
+      <h1
+        class="reveal text-5xl font-black tracking-tighter uppercase md:text-7xl"
+      >
+        Projets
+      </h1>
+      <p class="reveal font-mono text-sm text-bone-500" style="--reveal-delay: 100ms">
+        {projets.length} projets · clips, courts-métrages, contenus de marque
+      </p>
+    </header>
+
+    <!-- Index numéroté ; chaque ligne révèle son photogramme -->
+    <ul id="proj-index" class="border-b border-coal-800 pb-24 md:pb-32">
+      {
+        projets.map((projet, i) => (
+          <li class="reveal-scroll" style={`--reveal-delay: ${i * 50}ms`}>
+            <a
+              href={url(`projets/${projet.id}/`)}
+              class="proj-row group block border-t border-coal-800 py-5 md:py-7"
+              data-img={still(projet.data.seed)}
+            >
+              <div class="flex items-baseline gap-4 md:gap-8">
+                <span class="w-7 shrink-0 font-mono text-xs text-bone-500">
+                  {num(i)}
+                </span>
+                <span class="flex-1 text-2xl font-black tracking-tighter uppercase transition-colors duration-300 group-hover:text-amber-glow md:text-4xl lg:text-5xl">
+                  {projet.data.title}
+                </span>
+                <span class="hidden w-44 shrink-0 font-mono text-xs text-bone-500 md:block">
+                  {projet.data.format}
+                </span>
+                <span class="w-12 shrink-0 text-right font-mono text-xs text-bone-500">
+                  {projet.data.year}
+                </span>
+              </div>
+
+              {/* Vignette inline (mobile uniquement, pas de survol) */}
+              <div class="mt-4 md:hidden">
+                <img
+                  src={still(projet.data.seed)}
+                  alt={`Photogramme de ${projet.data.title}`}
+                  loading="lazy"
+                  class="aspect-[16/10] w-full object-cover"
+                />
+                <p class="mt-2 font-mono text-xs text-bone-500">
+                  {projet.data.format} · {projet.data.role}
+                </p>
+              </div>
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </main>
+
+  <!-- Photogramme flottant qui suit le curseur (desktop) -->
+  <div
+    id="proj-preview"
+    class="pointer-events-none fixed top-0 left-0 z-50 hidden h-[200px] w-[320px] overflow-hidden bg-coal-900 shadow-2xl shadow-black/50"
+    aria-hidden="true"
+  >
+    <img id="proj-preview-img" src="" alt="" class="h-full w-full object-cover" />
+  </div>
+
+  <Footer />
+</Layout>
+
+<script>
+  function initProjIndex() {
+    const preview = document.getElementById("proj-preview");
+    const img = document.getElementById(
+      "proj-preview-img",
+    ) as HTMLImageElement | null;
+    const list = document.getElementById("proj-index");
+    const rows = document.querySelectorAll<HTMLElement>(".proj-row");
+    if (!preview || !img || !list || !rows.length) return;
+
+    // Survol seulement sur dispositifs à pointeur fin (desktop)
+    const finePointer = window.matchMedia("(pointer: fine)").matches;
+    if (!finePointer) return;
+
+    let raf = 0;
+    let x = 0;
+    let y = 0;
+
+    const move = () => {
+      raf = 0;
+      // Décale le photogramme à droite/au-dessus du curseur, clampé au viewport
+      const px = Math.min(x + 24, window.innerWidth - 320 - 12);
+      const py = Math.min(Math.max(y - 100, 12), window.innerHeight - 200 - 12);
+      preview.style.transform = `translate(${px}px, ${py}px)`;
+    };
+
+    const onMove = (e: MouseEvent) => {
+      x = e.clientX;
+      y = e.clientY;
+      if (!raf) raf = requestAnimationFrame(move);
+    };
+
+    rows.forEach((row) => {
+      row.addEventListener("mouseenter", () => {
+        const src = row.dataset.img;
+        if (src && img.src !== src) img.src = src;
+        preview.classList.remove("hidden");
+      });
+      row.addEventListener("mouseleave", () => {
+        preview.classList.add("hidden");
+      });
+    });
+    // Sur le conteneur (recréé à chaque navigation) : pas d'accumulation d'écouteurs
+    list.addEventListener("mousemove", onMove);
+  }
+
+  document.addEventListener("astro:page-load", initProjIndex);
+</script>

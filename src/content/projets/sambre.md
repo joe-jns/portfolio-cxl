@@ -5,6 +5,7 @@ year: "2024"
 format: "Contenu de marque"
 role: "Montage & habillage"
 seed: "sambre-fleuve-nuit"
+featured: true
 order: 3
 ---
 

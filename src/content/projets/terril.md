@@ -5,6 +5,7 @@ year: "2025"
 format: "Clip musical"
 role: "Montage & étalonnage"
 seed: "terril-serie-noir"
+featured: true
 order: 1
 ---
 

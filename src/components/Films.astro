@@ -2,9 +2,12 @@
 import { getCollection } from "astro:content";
 import { url } from "../lib/links";
 
-const projets = (await getCollection("projets")).sort(
-  (a, b) => a.data.order - b.data.order,
-);
+const tous = await getCollection("projets");
+// Page d'accueil : uniquement les projets mis en avant
+const projets = tous
+  .filter((p) => p.data.featured)
+  .sort((a, b) => a.data.order - b.data.order);
+const total = tous.length;
 
 // TODO: brancher les vrais photogrammes (public/films/*.jpg) à la place de picsum
 const still = (seed: string) => `https://picsum.photos/seed/${seed}/1920/1080`;
@@ -12,11 +15,19 @@ const still = (seed: string) => `https://picsum.photos/seed/${seed}/1920/1080`;
 
 <section id="projets">
   <div class="mx-auto max-w-[1400px] px-6 py-24 md:px-12 md:py-32">
-    <h2
-      class="reveal-scroll text-4xl font-black tracking-tighter uppercase md:text-6xl"
+    <div
+      class="reveal-scroll flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between"
     >
-      Projets
-    </h2>
+      <h2 class="text-4xl font-black tracking-tighter uppercase md:text-6xl">
+        Sélection
+      </h2>
+      <a
+        href={url("projets/")}
+        class="font-mono text-sm text-bone-300 transition-colors hover:text-amber-glow"
+      >
+        Tous les projets ({total}) →
+      </a>
+    </div>
   </div>
 
   <!-- Pile sticky : chaque panneau se fige en haut du viewport,
@@ -57,5 +68,24 @@ const still = (seed: string) => `https://picsum.photos/seed/${seed}/1920/1080`;
         </a>
       ))
     }
+  </div>
+
+  <!-- Passerelle vers l'archive complète -->
+  <div class="border-t border-coal-800">
+    <a
+      href={url("projets/")}
+      class="group mx-auto flex max-w-[1400px] items-center justify-between px-6 py-12 md:px-12 md:py-16"
+    >
+      <span
+        class="text-2xl font-black tracking-tighter uppercase transition-colors group-hover:text-amber-glow md:text-4xl"
+      >
+        Voir tous les projets
+      </span>
+      <span
+        class="font-mono text-sm text-bone-500 transition-colors group-hover:text-amber-glow"
+      >
+        ({total}) →
+      </span>
+    </a>
   </div>
 </section>
